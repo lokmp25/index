@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NAGI X CONVERTER PRO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* إعدادات الألوان للسايبر بانك والوضع الليلي */
+        :root {
+            --bg: #050505; --card: rgba(15, 15, 20, 0.9);
+            --text: #00f7ff; --accent: #ff4b2b; --box: #000;
+        }
+
+        .light-mode {
+            --bg: #f0f2f5; --card: #ffffff;
+            --text: #1a1a1a; --accent: #d32f2f; --box: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: 0.3s; }
+        
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* خلفية النجوم المتحركة */
+        #particles-js { position: fixed; width: 100%; height: 100%; z-index: 1; }
+
+        .container { position: relative; z-index: 2; max-width: 800px; margin: 40px auto; padding: 20px; }
+
+        .card {
+            background: var(--card);
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(255, 75, 43, 0.3);
+            backdrop-filter: blur(15px);
+            text-align: center;
+        }
+
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+
+        h1 { font-size: 24px; text-shadow: 0 0 10px var(--accent); color: var(--text); }
+
+        .theme-switch {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%; height: 150px; padding: 15px;
+            border: 1px solid var(--accent); border-radius: 12px;
+            background: var(--box); color: var(--text);
+            font-family: 'Roboto Mono', monospace; font-size: 15px;
+            outline: none; margin-bottom: 15px;
+        }
+
+        .result-box {
+            background: var(--box);
+            padding: 15px; border-radius: 10px;
+            position: relative; margin-bottom: 15px;
+            border-left: 5px solid var(--accent);
+            text-align: left;
+        }
+
+        .result-box label { font-size: 11px; color: var(--accent); display: block; margin-bottom: 8px; }
+
+        pre { 
+            color: #fff; font-family: 'Roboto Mono'; font-size: 14px; 
+            white-space: pre-wrap; word-break: break-all;
+        }
+
+        .copy-btn {
+            position: absolute; right: 10px; top: 10px;
+            background: rgba(255,255,255,0.1); color: var(--text);
+            border: 1px solid var(--text); padding: 4px 8px;
+            border-radius: 5px; cursor: pointer; font-size: 10px;
+        }
+
+        /* أيقونة الديسكورد */
+        .discord-btn {
+            position: fixed; top: 20px; right: 20px; z-index: 10;
+            background: #7289da; color: white; padding: 12px;
+            border-radius: 50%; width: 50px; height: 50px;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; box-shadow: 0 0 15px #7289da;
+        }
+
+        .footer { text-align: center; margin-top: 30px; font-size: 14px; color: var(--text); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<a href="https://discord.gg/hkDGqjK2yn" target="_blank" class="discord-btn">
+    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111370.png" width="25" alt="Discord">
+</a>
+
+<div class="container">
+    <div class="card">
+        <div class="header-flex">
+            <h1>NAGI X CONVERTER</h1>
+            <button class="theme-switch" onclick="toggleTheme()">🌓 MODE</button>
+        </div>
+
+        <textarea id="mainInput" placeholder="Paste C++ or AOB here... (e.g. 0x41, 0x42 or A1 B2)"></textarea>
+
+        <div class="result-box">
+            <label>C++ ARRAY FORMAT</label>
+            <button class="copy-btn" onclick="copy('cppOut')">COPY</button>
+            <pre id="cppOut">Waiting for input...</pre>
+        </div>
+
+        <div class="result-box" style="border-left-color: #00f7ff;">
+            <label>C# STRING FORMAT</label>
+            <button class="copy-btn" onclick="copy('csOut')">COPY</button>
+            <pre id="csOut">Waiting for input...</pre>
+        </div>
+
+        <div class="footer">
+            DEVELOPED BY NAGI X CHEAT
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script>
+    // إعداد الخلفية المتحركة
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 60 },
+            "color": { "value": "#ff4b2b" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.3 },
+            "size": { "value": 2 },
+            "line_linked": { "enable": true, "distance": 150, "color": "#ff4b2b", "opacity": 0.2 }
+        }
+    });
+
+    const input = document.getElementById('mainInput');
+    const cpp = document.getElementById('cppOut');
+    const cs = document.getElementById('csOut');
+
+    input.addEventListener('input', () => {
+        let val = input.value.trim();
+        if(!val) return;
+
+        // استخراج البايتات وتنظيفها
+        let hexMatch = val.match(/[A-Fa-f0-9]{2}/g) || [];
+        
+        if(hexMatch.length > 0) {
+            // تحويل إلى C++
+            let cppFormat = hexMatch.map(h => "0x" + h.toUpperCase());
+            cpp.innerText = `unsigned char nagi_aob[] = { ${cppFormat.join(", ")} };`;
+
+            // تحويل إلى C#
+            cs.innerText = `string aob = "${hexMatch.join(" ").toUpperCase()}";`;
+        }
+    });
+
+    function toggleTheme() {
+        document.body.classList.toggle('light-mode');
+    }
+
+    function copy(id) {
+        const text = document.getElementById(id).innerText;
+        navigator.clipboard.writeText(text);
+        alert("Copied!");
+    }
+</script>
+</body>
+</html>
